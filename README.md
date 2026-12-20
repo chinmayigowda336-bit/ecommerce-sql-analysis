@@ -1,26 +1,35 @@
-# E-Commerce Consumer Behavior & Transactional Analysis
+# E-Commerce Consumer Behaviour & Transactional Analysis
 
-**Author:** Chinmayi C Gowda  
+**Created by:** Chinmayi C Gowda  
 **Institution:** PES University, Bengaluru  
-**Role Target:** Data Analyst / Business Intelligence Intern  
-**Tech Stack:** SQL (SQLite / MySQL / PostgreSQL Compatible), Relational Schema Design  
+**Project Area:** Data Analytics & SQL  
+**Tech Used:** SQL (Tested with SQLite), Relational Database Design
 
 ---
 
-## 📌 Project Objective
-Model a normalized relational retail database and write analytical SQL queries to answer practical commercial questions around **category revenue drivers, VIP customer segmentation, repeat purchase behavior, city-level sales contribution, and inactive inventory (dead stock)**.
+## 📌 About the Project
+I created this project to practise using **SQL** to analyse retail transactions and understand customer purchasing patterns.
+
+Using a **simulated/sample retail dataset** (`ecommerce_analysis.sql`) with three related tables—`customers`, `products`, and `orders`—I designed the relational schema and wrote five SQL queries to answer practical business questions around category revenue, high-value buyers, repeat orders, city-level sales, and products with zero orders.
 
 ---
 
-## 📊 Dataset Summary
-The sample retail dataset in [`ecommerce_analysis.sql`](ecommerce_analysis.sql) simulates transactions across **March 2024** (`2024-03-01` to `2024-03-28`):
-* **`customers` (5 rows):** Customer profiles across Bengaluru, Mumbai, Delhi, and Hyderabad.
-* **`products` (6 rows):** Catalog SKUs across Electronics, Footwear, Apparel, and Accessories (`₹2,500` – `₹6,000`).
-* **`orders` (8 rows):** Transactional ledger totaling **12 units sold** and **₹44,900** in gross revenue.
+## 📊 Dataset Overview
+The sample dataset simulates transactions across **March 2024** (`2024-03-01` to `2024-03-28`):
+
+| Table | Records | Description |
+| :--- | :---: | :--- |
+| **`customers`** | 5 | Customer names, cities, and signup dates |
+| **`products`** | 6 | Product names, categories, and prices (`₹2,500` – `₹6,000`) |
+| **`orders`** | 8 | Order records linking customers, products, dates, and quantities |
+
+- **Total units sold:** `12`
+- **Total gross revenue:** `₹44,900` *(computed as `SUM(quantity * price)`)*
+- **Cities covered:** Bengaluru, Mumbai, Delhi, and Hyderabad
 
 ---
 
-## 🏗️ Database Schema Diagram
+## 🏗️ Database Structure (ER Diagram)
 
 ```mermaid
 erDiagram
@@ -50,78 +59,89 @@ erDiagram
 
 ---
 
-## 💡 SQL Queries, Verified Outputs & Business Insights
+## 💡 SQL Queries & Findings
 
-### 1. Revenue by Product Category (`JOIN` + `GROUP BY` + `SUM`)
-Identifies which categories contribute the largest share of units and gross revenue.
+### 1. Revenue by Product Category
+**SQL concepts:** `JOIN`, `GROUP BY`, `SUM(o.quantity * p.price)`
 
-| Category | Units Sold | Total Revenue (₹) | Share of Revenue |
+| Category | Units Sold | Revenue | Share |
 | :--- | :---: | :---: | :---: |
-| **Electronics** | 8 | 33,000 | **73.5%** |
-| **Apparel** | 3 | 8,400 | 18.7% |
-| **Footwear** | 1 | 3,500 | 7.8% |
+| **Electronics** | 8 | ₹33,000 | **73.5%** |
+| **Apparel** | 3 | ₹8,400 | 18.7% |
+| **Footwear** | 1 | ₹3,500 | 7.8% |
 
-* **Finding:** Electronics drives **73.5% (₹33,000 of ₹44,900)** of total revenue, led by Smartwatches and Mechanical Keyboards.
+**What I found:** Electronics generated **73.5%** of total revenue (`₹33,000` out of `₹44,900`), making it the strongest category in the sample dataset.
 
 ---
 
-### 2. High-Value VIP Customers (`3-Table JOIN` + `HAVING`)
-Segments buyers whose total cumulative spend exceeds `₹10,000` for targeted loyalty retention.
+### 2. Identifying High-Value Customers
+**SQL concepts:** 3-table `JOIN`, `GROUP BY`, `HAVING SUM(o.quantity * p.price) > 10000`
 
-| Customer Name | City | Total Spent (₹) |
+| Customer | City | Total Spend |
 | :--- | :--- | :---: |
-| **Aditi Sharma** | Bengaluru | 15,500 |
-| **Sneha Patel** | Bengaluru | 11,500 |
+| **Aditi Sharma** | Bengaluru | ₹15,500 |
+| **Sneha Patel** | Bengaluru | ₹11,500 |
 
-* **Finding:** Just **2 VIP customers (40% of the customer base)** generate **₹27,000 (60.1% of total revenue)**.
+**What I found:** Two customers spent more than `₹10,000`, together contributing **₹27,000 (60.1%)** of total revenue.
 
 ---
 
-### 3. Repeat Purchase Frequency (`GROUP BY` + `HAVING COUNT > 1`)
-Measures customer retention by filtering customers who placed more than one order.
+### 3. Analysing Repeat Purchases
+**SQL concepts:** `JOIN`, `GROUP BY`, `HAVING COUNT(o.order_id) > 1`
 
-| Customer Name | Total Orders | Total Items Purchased |
+| Customer | Total Orders | Items Purchased |
 | :--- | :---: | :---: |
 | **Aditi Sharma** | 3 | 4 |
 | **Sneha Patel** | 2 | 3 |
 
-* **Finding:** Repeat buyers account for **5 out of 8 total orders (62.5%)**, confirming that retention drives most order volume.
+**What I found:** Repeat customers placed **5 out of 8 orders (62.5%)** in the dataset. *(Note: `order_id` is the primary key in `orders`, so each row represents a distinct order.)*
 
 ---
 
-### 4. City-Wise Geographic Revenue (`COUNT(DISTINCT)` + `GROUP BY`)
-Tracks city-level revenue contribution to guide regional inventory and marketing allocation.
+### 4. City-Wise Revenue Analysis
+**SQL concepts:** 3-table `JOIN`, `COUNT(DISTINCT o.order_id)`, `GROUP BY`
 
-| City | Orders Placed | City Revenue (₹) | Share of Revenue |
+| City | Orders | Revenue | Share |
 | :--- | :---: | :---: | :---: |
-| **Bengaluru** | 5 | 27,000 | **60.1%** |
-| **Delhi** | 1 | 8,400 | 18.7% |
-| **Hyderabad** | 1 | 6,000 | 13.4% |
-| **Mumbai** | 1 | 3,500 | 7.8% |
+| **Bengaluru** | 5 | ₹27,000 | **60.1%** |
+| **Delhi** | 1 | ₹8,400 | 18.7% |
+| **Hyderabad** | 1 | ₹6,000 | 13.4% |
+| **Mumbai** | 1 | ₹3,500 | 7.8% |
 
-* **Finding:** **Bengaluru** leads both order volume (**62.5%** of orders) and revenue (**60.1%**).
+**What I found:** Bengaluru accounted for **60.1%** of total revenue and **5 of 8** orders.
 
 ---
 
-### 5. Dead Stock / Unordered Products (`LEFT JOIN` + `WHERE IS NULL`)
-Detects catalog SKUs that have received zero orders to flag slow-moving inventory.
+### 5. Identifying Products Without Orders
+**SQL concepts:** `LEFT JOIN`, `WHERE o.order_id IS NULL`
 
-| Product ID | Product Name | Category | Price (₹) |
+| Product ID | Product | Category | Price |
 | :---: | :--- | :--- | :---: |
-| 106 | **Leather Backpack** | Accessories | 3,200 |
+| `106` | **Leather Backpack** | Accessories | ₹3,200 |
 
-* **Finding:** **1 of 6 SKUs (`Leather Backpack`)** has zero orders—recommendation is to run a promotional bundle with Electronics or pause restocking.
+**What I found:** The **Leather Backpack** (`1` of `6` products) had zero orders during March 2024, flagging it for promotional bundling or restock review.
 
 ---
 
-## 🚀 How to Execute Locally
+## 🛠️ SQL Concepts Practised
+- Relational database design with primary and foreign keys
+- `INNER JOIN` (2-table and 3-table joins) and `LEFT JOIN` anti-joins (`IS NULL`)
+- `GROUP BY`, `HAVING`, `ORDER BY`, `SUM`, `COUNT`, and `COUNT(DISTINCT)`
 
-### Option 1: Online (Zero Setup)
-1. Open [SQLiteOnline.com](https://sqliteonline.com) or [DB Fiddle](https://www.db-fiddle.com/).
-2. Paste the contents of [`ecommerce_analysis.sql`](ecommerce_analysis.sql) and click **Run**.
+---
 
-### Option 2: Python + SQLite (Local Terminal)
+## 🚀 How to Run the Project
+
+### Option 1: Online SQL Editor
+1. Open [SQLite Online](https://sqliteonline.com/).
+2. Copy the contents of [`ecommerce_analysis.sql`](ecommerce_analysis.sql) and run the script.
+
+### Option 2: Python + SQLite
 ```bash
-python -c "import sqlite3, pathlib; conn = sqlite3.connect(':memory:'); conn.executescript(pathlib.Path('ecommerce_analysis.sql').read_text())"
+python -c "import sqlite3, pathlib; conn = sqlite3.connect(':memory:'); conn.executescript(pathlib.Path('ecommerce_analysis.sql').read_text()); print('SQL script executed successfully')"
 ```
-Or run directly in **MySQL Workbench** / **PostgreSQL (`psql`)**.
+
+---
+
+## 📚 What I Learned
+This project gave me practical experience connecting normalized tables with `JOIN`s, filtering grouped aggregates with `HAVING`, and catching missing-record edge cases using `LEFT JOIN ... WHERE IS NULL`.

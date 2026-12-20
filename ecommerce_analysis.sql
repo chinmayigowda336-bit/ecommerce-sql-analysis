@@ -1,7 +1,7 @@
 -- ====================================================================
 -- E-Commerce Consumer Behavior & Transactional Analysis
 -- Author: Chinmayi C Gowda
--- Tech: SQL (PostgreSQL / MySQL / SQLite Compatible)
+-- Tech: SQL (Tested on SQLite)
 -- Description: Analyzing customer purchasing patterns, revenue drivers,
 --              repeat buyers, and inventory performance.
 -- ====================================================================
